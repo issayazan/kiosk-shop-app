@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import { money, qty as fmtQty } from '../lib/format'
 import Closing from './Closing'
 import Invoices from './Invoices'
+import Sheet from '../components/Sheet'
 
 type Range = 'today' | 'week' | 'month'
 
@@ -173,7 +174,7 @@ export default function Reports() {
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
             <Stat label="مبيعات كاش" value={money(k.cashSales)} />
             <Stat label="تكلفة المباع" value={money(k.cogs)} />
             <Stat label="مقبوضات دين" value={money(collected)} tone="pine" />
@@ -258,7 +259,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   return (
     <div>
       <h3 className="mb-2 text-sm font-semibold text-muted">{title}</h3>
-      <div className="space-y-1.5">{children}</div>
+      <div className="grid grid-cols-1 gap-1.5 md:grid-cols-2">{children}</div>
     </div>
   )
 }
@@ -306,12 +307,8 @@ function ExpenseSheet({
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end" role="dialog" aria-modal="true">
-      <button className="absolute inset-0 bg-ink/40" onClick={onClose} aria-label="إغلاق" />
-      <div className="relative w-full rounded-t-3xl bg-paper p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
-        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line" />
-        <h2 className="mb-4 text-xl font-bold">مصروف جديد</h2>
-
+    <Sheet title="مصروف جديد" onClose={onClose}>
+      <div>
         <div className="mb-3 flex flex-wrap gap-2">
           {CATS.map((c) => (
             <button
@@ -348,6 +345,6 @@ function ExpenseSheet({
           {busy ? 'جاري الحفظ…' : 'احفظ'}
         </button>
       </div>
-    </div>
+    </Sheet>
   )
 }

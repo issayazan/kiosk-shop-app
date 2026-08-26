@@ -3,12 +3,20 @@ import { NavLink } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { startSync, queue, failed } from '../lib/offline'
 
+/**
+ * التخطيط.
+ *
+ * موبايل : شريط تنقّل تحت — الإبهام بيوصله وهو واقف بيخدم.
+ * كمبيوتر: قائمة جانبية ثابتة — أوضح لواحد بيشتغل بالماوس، وبتستغل
+ *          عرض الشاشة بدل عمود ضيّق بالنص.
+ */
+
 const NAV = [
-  { to: '/', label: 'بيع' },
-  { to: '/stock', label: 'بضاعة' },
-  { to: '/products', label: 'أصناف' },
-  { to: '/debts', label: 'الدفتر' },
-  { to: '/reports', label: 'تقارير' },
+  { to: '/', label: 'بيع', icon: '🛒' },
+  { to: '/stock', label: 'بضاعة', icon: '📦' },
+  { to: '/products', label: 'أصناف', icon: '🏷️' },
+  { to: '/debts', label: 'الدفتر', icon: '📒' },
+  { to: '/reports', label: 'تقارير', icon: '📊' },
 ]
 
 export default function Layout({ children }: { children: ReactNode }) {
@@ -35,32 +43,72 @@ export default function Layout({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  const status = (
+    <>
+      {(!online || pending > 0) && (
+        <span className="rounded-full bg-brass-light px-2.5 py-1 text-xs text-brass tnum">
+          {online ? `${pending} بانتظار الرفع` : 'بدون نت'}
+        </span>
+      )}
+      {failedCount > 0 && (
+        <span className="rounded-full bg-clay-light px-2.5 py-1 text-xs text-clay tnum">
+          {failedCount} ما انرفعت
+        </span>
+      )}
+    </>
+  )
+
   return (
-    <div className="min-h-dvh">
-      <header className="flex items-center justify-between border-b border-line bg-card px-4 py-3">
-        <h1 className="font-bold">{shopName ?? 'كشك الديراوي'}</h1>
-        <div className="flex items-center gap-3">
-          {/* حالة المزامنة: لازم يشوفها بلمحة، مش مخبّاة بشاشة إعدادات */}
-          {(!online || pending > 0) && (
-            <span className="rounded-full bg-brass-light px-2.5 py-1 text-xs text-brass tnum">
-              {online ? `${pending} بانتظار الرفع` : 'بدون نت'}
-            </span>
-          )}
-          {/* بيعات رفضتها القاعدة نهائياً — لازم يشوفها، مش تضيع بصمت */}
-          {failedCount > 0 && (
-            <span className="rounded-full bg-clay-light px-2.5 py-1 text-xs text-clay tnum">
-              {failedCount} ما انرفعت
-            </span>
-          )}
-          <button onClick={signOut} className="text-sm text-muted">
-            خروج
+    <div className="min-h-dvh md:flex">
+      {/* ─── القائمة الجانبية — كمبيوتر ─── */}
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-l border-line bg-card md:flex">
+        <div className="border-b border-line px-5 py-5">
+          <h1 className="text-lg font-bold">{shopName ?? 'كشك الديراوي'}</h1>
+          <div className="mt-2 flex flex-wrap gap-1.5">{status}</div>
+        </div>
+
+        <nav className="flex-1 space-y-1 p-3">
+          {NAV.map((n) => (
+            <NavLink
+              key={n.to}
+              to={n.to}
+              className={({ isActive }) =>
+                `flex items-center gap-3 rounded-xl px-4 py-3 text-base font-medium transition-colors ${
+                  isActive ? 'bg-pine text-white' : 'text-ink hover:bg-paper'
+                }`
+              }
+            >
+              <span aria-hidden className="text-lg">{n.icon}</span>
+              {n.label}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="border-t border-line p-3">
+          <button
+            onClick={signOut}
+            className="w-full rounded-xl px-4 py-3 text-right text-sm text-muted hover:bg-paper"
+          >
+            تسجيل خروج
           </button>
         </div>
-      </header>
+      </aside>
 
-      <main>{children}</main>
+      {/* ─── المحتوى ─── */}
+      <div className="min-w-0 flex-1">
+        <header className="flex items-center justify-between border-b border-line bg-card px-4 py-3 md:hidden">
+          <h1 className="font-bold">{shopName ?? 'كشك الديراوي'}</h1>
+          <div className="flex items-center gap-3">
+            {status}
+            <button onClick={signOut} className="text-sm text-muted">خروج</button>
+          </div>
+        </header>
 
-      <nav className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-line bg-card pb-[env(safe-area-inset-bottom)]">
+        <main className="mx-auto w-full max-w-6xl pb-16 md:pb-0">{children}</main>
+      </div>
+
+      {/* ─── شريط التنقّل — موبايل ─── */}
+      <nav className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] md:hidden">
         {NAV.map((n) => (
           <NavLink
             key={n.to}

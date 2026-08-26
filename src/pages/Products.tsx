@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { money, qty as fmtQty, unitLabel } from '../lib/format'
 import { invalidate } from '../lib/cache'
+import Sheet from '../components/Sheet'
 import type { Product, PriceGroup } from '../lib/types'
 
 /** إدارة الأصناف: إضافة، وتعديل أسعار وأحجام البيع. */
@@ -39,7 +40,7 @@ export default function Products() {
         </div>
       </div>
 
-      <div className="mt-4 space-y-2">
+      <div className="mt-4 grid grid-cols-1 gap-2 md:grid-cols-2">
         {products.map((p) => (
           <button key={p.id} onClick={() => setEditing(p)}
             className="tap block w-full rounded-xl border border-line bg-card p-3.5 text-right">
@@ -157,12 +158,8 @@ function ProductSheet({ product, groups, shopId, onClose, onSaved }: {
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end" role="dialog" aria-modal="true">
-      <button className="absolute inset-0 bg-ink/40" onClick={onClose} aria-label="إغلاق" />
-      <div className="relative max-h-[90vh] w-full overflow-y-auto rounded-t-3xl bg-paper p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
-        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line" />
-        <h2 className="mb-4 text-xl font-bold">{isNew ? 'صنف جديد' : 'تعديل الصنف'}</h2>
-
+    <Sheet title={isNew ? 'صنف جديد' : 'تعديل الصنف'} onClose={onClose}>
+      <div>
         <label className="mb-3 block">
           <span className="mb-1.5 block text-sm font-medium">الاسم</span>
           <input value={name} onChange={e => setName(e.target.value)} className="field" placeholder="مثلاً: شبس تشيتوس" />
@@ -238,7 +235,7 @@ function ProductSheet({ product, groups, shopId, onClose, onSaved }: {
           {busy ? 'جاري الحفظ…' : 'احفظ'}
         </button>
       </div>
-    </div>
+    </Sheet>
   )
 }
 
@@ -272,13 +269,12 @@ function PriceGroupsSheet({ groups, shopId, onClose, onSaved }: {
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end" role="dialog" aria-modal="true">
-      <button className="absolute inset-0 bg-ink/40" onClick={onClose} aria-label="إغلاق" />
-      <div className="relative max-h-[90vh] w-full overflow-y-auto rounded-t-3xl bg-paper p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
-        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line" />
-        <h2 className="mb-1 text-xl font-bold">مجموعات الأسعار</h2>
-        <p className="mb-4 text-sm text-muted">هاي التبويبات اللي بتظهر فوق شاشة البيع.</p>
-
+    <Sheet
+      title="مجموعات الأسعار"
+      subtitle="هاي التبويبات اللي بتظهر فوق شاشة البيع."
+      onClose={onClose}
+    >
+      <div>
         <div className="space-y-2">
           {rows.map((r, i) => (
             <div key={i} className="grid grid-cols-2 gap-2">
@@ -304,6 +300,6 @@ function PriceGroupsSheet({ groups, shopId, onClose, onSaved }: {
           حذف مجموعة مش متاح — الأصناف المربوطة فيها بتفقد تبويبها.
         </p>
       </div>
-    </div>
+    </Sheet>
   )
 }

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
+import Sheet from '../components/Sheet'
 import { money, qty as fmtQty, unitLabel } from '../lib/format'
 import { invalidate } from '../lib/cache'
 import Count from './Count'
@@ -134,7 +135,7 @@ export default function Stock() {
       {lines.length > 0 && (
         <div className="mt-5 px-4">
           <h3 className="mb-2 text-sm font-semibold text-muted">الدفعة الحالية</h3>
-          <div className="space-y-2">
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
             {lines.map((l) => (
               <div key={l.key} className="rounded-xl border border-line bg-card p-3.5">
                 <div className="flex items-start justify-between gap-3">
@@ -216,7 +217,7 @@ export default function Stock() {
       )}
 
       {lines.length > 0 && (
-        <div className="fixed inset-x-0 bottom-14 z-30 border-t border-line bg-card p-3 shadow-tape pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+        <div className="fixed inset-x-0 bottom-14 z-30 border-t border-line bg-card p-3 shadow-tape pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:bottom-0 md:mx-auto md:max-w-6xl">
           <button onClick={save} disabled={busy} className="btn-primary w-full tnum">
             {busy ? 'جاري الحفظ…' : `احفظ الدفعة — ${money(total)}`}
           </button>
@@ -470,23 +471,3 @@ function Field({
   )
 }
 
-function Sheet({
-  title,
-  onClose,
-  children,
-}: {
-  title: string
-  onClose: () => void
-  children: React.ReactNode
-}) {
-  return (
-    <div className="fixed inset-0 z-40 flex items-end" role="dialog" aria-modal="true">
-      <button className="absolute inset-0 bg-ink/40" onClick={onClose} aria-label="إغلاق" />
-      <div className="relative max-h-[88vh] w-full overflow-y-auto rounded-t-3xl bg-paper p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
-        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line" />
-        <h2 className="mb-4 text-xl font-bold">{title}</h2>
-        {children}
-      </div>
-    </div>
-  )
-}

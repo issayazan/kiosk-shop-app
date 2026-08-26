@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
+import Sheet from '../components/Sheet'
 import { money, qty as fmtQty } from '../lib/format'
 import { invalidate } from '../lib/cache'
 
@@ -57,7 +58,7 @@ export default function Invoices() {
   return (
     <div className="px-4">
       <p className="mb-3 text-sm text-muted">آخر ٦٠ فاتورة. اضغط على وحدة لإرجاع صنف منها.</p>
-      <div className="space-y-1.5">
+      <div className="grid grid-cols-1 gap-1.5 md:grid-cols-2">
         {sales.map((s) => (
           <button
             key={s.id}
@@ -84,7 +85,9 @@ export default function Invoices() {
             <span className="font-mono tnum font-semibold">{money(s.total)}</span>
           </button>
         ))}
-        {sales.length === 0 && <p className="py-14 text-center text-muted">ما في فواتير بعد.</p>}
+        {sales.length === 0 && (
+          <p className="col-span-full py-14 text-center text-muted">ما في فواتير بعد.</p>
+        )}
       </div>
 
       {open && (
@@ -163,16 +166,14 @@ function SaleSheet({
   const any = Object.values(pick).some((v) => Number(v) > 0)
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end" role="dialog" aria-modal="true">
-      <button className="absolute inset-0 bg-ink/40" onClick={onClose} aria-label="إغلاق" />
-      <div className="relative max-h-[90vh] w-full overflow-y-auto rounded-t-3xl bg-paper p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
-        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line" />
-        <h2 className="text-xl font-bold tnum">فاتورة #{sale.invoice_no}</h2>
-        <p className="mt-1 text-sm text-muted tnum">
-          {money(sale.total)} · {sale.payment_type === 'debt' ? 'على الدفتر' : 'كاش'}
-        </p>
-
-        <div className="mt-4 space-y-2">
+    <Sheet
+      title={`فاتورة #${sale.invoice_no}`}
+      subtitle={`${money(sale.total)} · ${sale.payment_type === 'debt' ? 'على الدفتر' : 'كاش'}`}
+      onClose={onClose}
+      wide
+    >
+      <div>
+        <div className="space-y-2">
           {lines.map((l) => {
             const left = l.qty_base - (l.returned ?? 0)
             return (
@@ -228,6 +229,6 @@ function SaleSheet({
           الكمية بترجع للمخزون والربح بينعكس بالتكلفة الأصلية.
         </p>
       </div>
-    </div>
+    </Sheet>
   )
 }

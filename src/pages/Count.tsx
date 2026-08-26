@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { money, qty as fmtQty, unitLabel } from '../lib/format'
 import { invalidate } from '../lib/cache'
+import Sheet from '../components/Sheet'
 import type { Product } from '../lib/types'
 
 /**
@@ -60,7 +61,7 @@ export default function Count({
         عُدّ الموجود فعلاً وأدخل الرقم. الفرق بينسجّل كفاقد وبينصحّح المخزون.
       </p>
 
-      <div className="space-y-2">
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
         {products.map((p) => (
           <button
             key={p.id}
@@ -79,20 +80,13 @@ export default function Count({
       </div>
 
       {target && (
-        <div className="fixed inset-0 z-40 flex items-end" role="dialog" aria-modal="true">
-          <button
-            className="absolute inset-0 bg-ink/40"
-            onClick={() => setTarget(null)}
-            aria-label="إغلاق"
-          />
-          <div className="relative w-full rounded-t-3xl bg-paper p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
-            <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line" />
-            <h2 className="text-xl font-bold">{target.name}</h2>
-            <p className="mt-1 text-sm text-muted tnum">
-              النظام بيقول {fmtQty(target.stock_base)} {unitLabel[target.base_unit]}
-            </p>
-
-            <label className="mt-4 block">
+        <Sheet
+          title={target.name}
+          subtitle={`النظام بيقول ${fmtQty(target.stock_base)} ${unitLabel[target.base_unit]}`}
+          onClose={() => setTarget(null)}
+        >
+          <div>
+            <label className="block">
               <span className="mb-1.5 block text-sm font-medium">
                 كم {unitLabel[target.base_unit]} موجود فعلاً؟
               </span>
@@ -133,7 +127,7 @@ export default function Count({
               {busy ? 'جاري الحفظ…' : 'ثبّت الجرد'}
             </button>
           </div>
-        </div>
+        </Sheet>
       )}
 
       {msg && (

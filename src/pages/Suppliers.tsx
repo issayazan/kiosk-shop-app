@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
+import Sheet from '../components/Sheet'
 import { money } from '../lib/format'
 
 /** الموردين وديونهم — مين باقي إله فلوس وكم. */
@@ -46,7 +47,7 @@ export default function Suppliers() {
         + مورد جديد
       </button>
 
-      <div className="space-y-1.5">
+      <div className="grid grid-cols-1 gap-1.5 md:grid-cols-2">
         {list.map((s) => (
           <button
             key={s.supplier_id}
@@ -62,7 +63,7 @@ export default function Suppliers() {
           </button>
         ))}
         {list.length === 0 && (
-          <p className="py-12 text-center text-sm text-muted">
+          <p className="col-span-full py-12 text-center text-sm text-muted">
             ما في موردين بعد. ضيف مورد عشان تقدر تسجّل شراء بالأجل.
           </p>
         )}
@@ -94,26 +95,6 @@ export default function Suppliers() {
   )
 }
 
-function Sheet({
-  title,
-  onClose,
-  children,
-}: {
-  title: string
-  onClose: () => void
-  children: React.ReactNode
-}) {
-  return (
-    <div className="fixed inset-0 z-40 flex items-end" role="dialog" aria-modal="true">
-      <button className="absolute inset-0 bg-ink/40" onClick={onClose} aria-label="إغلاق" />
-      <div className="relative w-full rounded-t-3xl bg-paper p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
-        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line" />
-        <h2 className="mb-4 text-xl font-bold">{title}</h2>
-        {children}
-      </div>
-    </div>
-  )
-}
 
 function AddSupplier({
   shopId,

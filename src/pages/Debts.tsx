@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
+import Sheet from '../components/Sheet'
 import { money } from '../lib/format'
 import type { Customer } from '../lib/types'
 
@@ -54,7 +55,7 @@ export default function Debts() {
 
   return (
     <div className="pb-24">
-      <div className="border-b border-line bg-card px-4 py-4">
+      <div className="border-b border-line bg-card px-4 py-4 md:rounded-b-2xl">
         <p className="text-sm text-muted">إجمالي اللي بذمة الناس</p>
         <p className="font-mono tnum text-3xl font-bold text-clay">{money(totalOwed)}</p>
         <p className="mt-1 text-xs text-muted tnum">
@@ -79,7 +80,7 @@ export default function Debts() {
         </div>
       </div>
 
-      <div className="space-y-1.5 px-4">
+      <div className="grid grid-cols-1 gap-1.5 px-4 md:grid-cols-2 lg:grid-cols-3">
         {shown.map((c) => (
           <button
             key={c.customer_id}
@@ -95,7 +96,7 @@ export default function Debts() {
           </button>
         ))}
         {shown.length === 0 && (
-          <p className="py-14 text-center text-sm text-muted">ما في زبون مطابق.</p>
+          <p className="col-span-full py-14 text-center text-sm text-muted">ما في زبون مطابق.</p>
         )}
       </div>
 
@@ -206,13 +207,9 @@ function CustomerSheet({
   const unpaidProfit = sales.reduce((s, x) => s + x.total_profit, 0)
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end" role="dialog" aria-modal="true">
-      <button className="absolute inset-0 bg-ink/40" onClick={onClose} aria-label="إغلاق" />
-      <div className="relative max-h-[90vh] w-full overflow-y-auto rounded-t-3xl bg-paper p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
-        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line" />
-
-        <h2 className="text-xl font-bold">{customer.name}</h2>
-        <p className="font-mono tnum mt-1 text-3xl font-bold text-clay">
+    <Sheet title={customer.name} onClose={onClose}>
+      <div>
+        <p className="font-mono tnum text-3xl font-bold text-clay">
           {money(customer.balance)}
         </p>
         {opening > 0 && (
@@ -301,7 +298,7 @@ function CustomerSheet({
           )}
         </div>
       </div>
-    </div>
+    </Sheet>
   )
 }
 
