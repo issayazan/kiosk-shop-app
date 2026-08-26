@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    overscroll-behavior-y: none;
+  }
+  /* الأرقام بعرض ثابت: الأسعار ما بترقص وهو بيضغط بسرعة */
+  .tnum { font-variant-numeric: tabular-nums; }
+  :focus-visible { @apply outline-none ring-2 ring-pine ring-offset-2 ring-offset-paper; }
+}
+
+@layer components {
+  .tap {
+    @apply active:scale-[0.97] transition-transform duration-75 select-none touch-manipulation;
+  }
+  .btn-primary {
+    @apply tap bg-pine text-white font-semibold rounded-xl px-5 py-4 text-lg
+           disabled:opacity-40 disabled:active:scale-100;
+  }
+  .btn-ghost {
+    @apply tap bg-white border border-line text-ink font-medium rounded-xl px-4 py-3;
+  }
+  .field {
+    @apply w-full bg-white border border-line rounded-xl px-4 py-3 text-lg
+           placeholder:text-muted/60 focus:border-pine;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
